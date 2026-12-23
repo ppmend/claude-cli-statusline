@@ -2,11 +2,11 @@ import { atom, read, update } from 'claude-code'
 import type { Register, Timer } from 'claude-code'
 
 import { seasonOn } from './epocas'
-import { COLS, FRAME_MS, beside, cells, frameAt } from './mascote'
+import { COLS, FRAME_MS, beside, frameAt } from './mascote'
 
 const art = atom({ plugin: 'mascote-da-barra', key: 'art' } as const, frameAt(0, false, seasonOn(new Date())))
 const MARGIN = 2 // colunas que o Claude Code deixa livres à direita da barra
-const ansi = (color?: string) => color && `ansi256(${color})`
+const REACH = 40 // linhas acima do fim do rodapé em que o gorro procura a barra
 
 export const register: Register = on => {
   let isWorking = false
@@ -41,15 +41,16 @@ export const register: Register = on => {
   })
 
   // o que passa da altura da barra flutua sobre a régua, sem criar linha; o layout clássico não tem esse espaço
-  on('ui.render', { component: 'BesidePrompt' }, async ($, e, next) => {
-    const above = cells((await read($, art)).split('\n')[0]!)
-    if (!barRows || above.every(cell => cell.char === ' ')) return next(e)
+  on('ui.render', { component: 'BesidePrompt', surface: 'terminal' }, async ($, e, next) => {
+    const line = (await read($, art)).split('\n')[0]!
+    if (!barRows || !line.trim()) return next(e)
 
-    const { Box, Text } = $.ui.resolve(e)
+    // a área vai do fim do rodapé para cima, e o gorro procura a barra nela: agentes e avisos mudam a altura do rodapé
+    const { Box, Client } = $.ui.resolve(e)
     return (
       <Box width={0} height={1}>
-        <Box position="absolute" bottom={barRows + 1} right={MARGIN} width={COLS} height={1}>
-          {above.map(({ char, color, back }) => <Text color={ansi(color)} backgroundColor={ansi(back)}>{char}</Text>)}
+        <Box position="absolute" bottom={0} right={MARGIN} width={COLS} height={REACH}>
+          <Client key="gorro" module="./gorro.tsx" props={{ line, barRows }} width={COLS} height={REACH} />
         </Box>
       </Box>
     )

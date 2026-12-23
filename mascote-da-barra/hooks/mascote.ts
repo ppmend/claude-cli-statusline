@@ -1,6 +1,8 @@
 // Desenho do mascote. Só cálculo: nada aqui fala com o Claude Code. Os movimentos estão em gestos.ts.
 // Cada caractere vale 2x2 pixels (blocos de quadrante): nas 2 linhas da barra cabem 4 pixels de altura.
 // Nas épocas do ano ele usa mais 2, por cima da régua que fica entre a caixa de texto e a barra.
+import type { Beneath } from 'claude-code'
+
 import { inkAt } from './epocas'
 import type { Season } from './epocas'
 import { IDLE, working } from './gestos'
@@ -109,3 +111,15 @@ export function beside(text: string, columns: number, maxRows: number, art: stri
 /** Os caracteres de uma linha desenhada, com a cor da letra e a do fundo. */
 export const cells = (line: string): { char: string; color?: string; back?: string }[] =>
   [...line.matchAll(/\x1b\[38;5;(\d+)(?:;48;5;(\d+))?m(.)\x1b\[0m| /g)].map(([, color, back, char = ' ']) => ({ char, color, back }))
+
+/** A linha logo acima da barra, onde vai o gorro; nada se a barra não está à vista ou se há texto nessa linha. */
+export const hatRow = (beneath: readonly Beneath[], columns: number, barRows: number): number | undefined => {
+  const wide = beneath.filter(({ x, columns: width }) => x <= 0 && x + width >= columns)
+  const rule = Math.max(...wide.filter(({ kind, rows }) => kind === 'conversation' && rows === 1).map(({ y }) => y))
+  // abaixo da régua podem vir avisos, depois a barra e a lista de agentes: a barra é o primeiro bloco com a altura dela
+  const bar = Math.min(...wide.filter(({ kind, y, rows }) => kind === 'interface' && y > rule && rows === barRows).map(({ y }) => y))
+  if (!Number.isFinite(rule) || !Number.isFinite(bar)) return undefined
+
+  const row = bar - 1
+  return beneath.some(({ kind, y, rows }) => kind === 'interface' && y <= row && row < y + rows) ? undefined : row
+}

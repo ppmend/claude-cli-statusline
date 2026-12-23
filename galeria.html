@@ -478,6 +478,8 @@ const mascote = (() => {
 // Desenho do mascote. Só cálculo: nada aqui fala com o Claude Code. Os movimentos estão em gestos.ts.
 // Cada caractere vale 2x2 pixels (blocos de quadrante): nas 2 linhas da barra cabem 4 pixels de altura.
 // Nas épocas do ano ele usa mais 2, por cima da régua que fica entre a caixa de texto e a barra.
+                                          
+
 const { inkAt } = epocas
                                       
 const { IDLE, working } = gestos
@@ -587,7 +589,19 @@ function beside(text        , columns        , maxRows        , art        )    
 const cells = (line        )                                                    =>
   [...line.matchAll(/\x1b\[38;5;(\d+)(?:;48;5;(\d+))?m(.)\x1b\[0m| /g)].map(([, color, back, char = ' ']) => ({ char, color, back }))
 
-return { FRAME_MS, COLS, ROWS, frameAt, draw, beside, cells }
+/** A linha logo acima da barra, onde vai o gorro; nada se a barra não está à vista ou se há texto nessa linha. */
+const hatRow = (beneath                    , columns        , barRows        )                     => {
+  const wide = beneath.filter(({ x, columns: width }) => x <= 0 && x + width >= columns)
+  const rule = Math.max(...wide.filter(({ kind, rows }) => kind === 'conversation' && rows === 1).map(({ y }) => y))
+  // abaixo da régua podem vir avisos, depois a barra e a lista de agentes: a barra é o primeiro bloco com a altura dela
+  const bar = Math.min(...wide.filter(({ kind, y, rows }) => kind === 'interface' && y > rule && rows === barRows).map(({ y }) => y))
+  if (!Number.isFinite(rule) || !Number.isFinite(bar)) return undefined
+
+  const row = bar - 1
+  return beneath.some(({ kind, y, rows }) => kind === 'interface' && y <= row && row < y + rows) ? undefined : row
+}
+
+return { FRAME_MS, COLS, ROWS, frameAt, draw, beside, cells, hatRow }
 })()
 const NOMES = {"olhadinha":["Quick glance","Olhadinha"],"pulinho":["Double hop","Pulinho duplo"],"piscadaDupla":["Double blink","Piscada dupla"],"pescaria":["Fishing","Pescaria"],"batePe":["Foot tap","Bate o pé"],"pensando":["Thinking","Pensando"],"esconde":["Peekaboo","Esconde-esconde"],"piscadela":["Wink","Piscadela"],"danca":["Dance","Dança"],"coracao":["Heart","Coração"],"passeio":["Stroll","Passeio"],"plantinha":["Gardening","Plantinha"],"brilho":["Sparkle","Brilho"],"giro":["Dizzy spin","Giro e tontura"],"soneca":["Nap","Soneca"],"bolinha":["Bouncing ball","Quica bolinha"],"neve":["Snow","Neve"],"frio":["Shivering","Frio"],"saltoEstrela":["Star jump","Salto com estrelas"],"senta":["Sitting","Senta"],"ideia":["Idea","Ideia"],"bolhas":["Bubbles","Bolhas"],"aceno":["Wave","Aceno"],"saiDeCena":["Off stage","Sai de cena"],"cantarola":["Humming","Cantarola"],"digitando":["Typing","Digitando"],"chuva":["Rain","Chuva"],"espreguica":["Stretch","Se espreguiça"],"chute":["Kick","Chute"],"vagalume":["Firefly","Vaga-lume"],"flexao":["Push-ups","Flexão"],"cafezinho":["Coffee","Cafezinho"],"moonwalk":["Moonwalk","Moonwalk"],"espirro":["Sneeze","Espirro"],"balao":["Balloon","Balão"],"sol":["Sunrise","Sol nascendo"],"pontaDePe":["Tiptoe","Ponta do pé"],"rock":["Rock","Rock"],"magica":["Magic trick","Mágica"],"caixa":["Pushing a box","Empurra a caixa"],"nada":["Swimming","Nado"],"puf":["Puff of smoke","Some na fumaça"]}
 const EPOCAS = [{"file":"everyday","season":null,"en":"Everyday","pt":"Dia a dia"},{"file":"christmas","season":"Natal","en":"Christmas","pt":"Natal"},{"file":"carnival","season":"Carnaval","en":"Carnival","pt":"Carnaval"},{"file":"easter","season":"Páscoa","en":"Easter","pt":"Páscoa"},{"file":"valentines","season":"Dia dos Namorados","en":"Valentine's Day","pt":"Dia dos Namorados"},{"file":"festa-junina","season":"Festas Juninas","en":"Festa Junina","pt":"Festas Juninas"},{"file":"independence","season":"Semana da Pátria","en":"Independence Week","pt":"Semana da Pátria"},{"file":"childrens-day","season":"Dia das Crianças","en":"Children's Day","pt":"Dia das Crianças"},{"file":"halloween","season":"Halloween","en":"Halloween","pt":"Halloween"}]

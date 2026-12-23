@@ -2,7 +2,7 @@ import { expect, test } from 'claude-code/testing'
 
 import { SEASONS, dress, seasonOn } from './epocas'
 import { ACTS } from './gestos'
-import { beside, draw, frameAt } from './mascote'
+import { beside, draw, frameAt, hatRow } from './mascote'
 
 const TEXT = 'linha 1\nlinha 2'
 const plain = (s: string) => s.replace(/\x1b\[[0-9;]*m/g, '')
@@ -68,6 +68,24 @@ test('o figurino é bem formado e nunca muda o contorno dos braços e das pernas
       expect(outline(draw(body, unlit)[2]!)).toBe(outline(draw(body)[2]!))
     }
   }
+})
+
+test('o gorro fica logo acima da barra com qualquer altura de rodapé', async () => {
+  type Row = [kind: 'interface' | 'conversation', x: number, y: number, columns: number, rows: number]
+  const find = (...shapes: Row[]) => hatRow(shapes.map(([kind, x, y, columns, rows]) => ({ kind, x, y, columns, rows })), 38, 2)
+  const prompt: Row[] = [['interface', 0, 0, 38, 6], ['conversation', 0, 11, 38, 1], ['conversation', 0, 13, 38, 1]]
+  // medidas de uma sessão real: sem agentes, com 3 e com 1 rodando
+  expect(find(['interface', 0, 0, 38, 6], ['interface', 0, 19, 38, 2], ['conversation', 0, 16, 38, 1], ['conversation', 0, 18, 38, 1])).toBe(18)
+  expect(find(...prompt, ['interface', 0, 14, 38, 2], ['interface', 18, 19, 20, 3])).toBe(13)
+  expect(find(['interface', 0, 16, 38, 2], ['interface', 18, 21, 20, 1], ['conversation', 0, 13, 38, 1], ['conversation', 0, 15, 38, 1])).toBe(15)
+  // aviso entre a régua e a barra: o gorro desce junto com o corpo, ou some se o texto chega até ele
+  expect(find(...prompt, ['interface', 0, 15, 38, 2])).toBe(14)
+  expect(find(...prompt, ['interface', 0, 14, 38, 1], ['interface', 0, 15, 38, 2])).toBe(undefined)
+  // 2 agentes têm a altura da barra, mas vêm depois dela
+  expect(find(...prompt, ['interface', 0, 14, 38, 2], ['interface', 0, 19, 38, 2])).toBe(13)
+  // sem régua ou sem barra à vista: melhor sem gorro do que gorro solto
+  expect(find(['interface', 0, 0, 38, 22])).toBe(undefined)
+  expect(find(...prompt)).toBe(undefined)
 })
 
 test('cada época começa e termina no dia certo', async () => {
