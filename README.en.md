@@ -9,6 +9,8 @@
 A two-line status bar for [Claude Code](https://code.claude.com), plus a tiny mascot that<br>
 keeps you company while Claude works and dresses up for the holidays.
 
+**[▶ Open the interactive gallery](https://ppmend.github.io/claude-cli-statusline/galeria.html?lang=en)**
+
 [Seasons](#seasons) · [Install](#install) · [How it works](#how-it-works) · [Make it yours](#make-it-yours) · [Credits](#credits)
 
 </div>
@@ -110,7 +112,7 @@ The props change too. At Christmas the bouncing ball becomes an ornament, the pl
 <img src="imagens/en/everyday.svg" alt="The 42 animations: Everyday" width="880">
 </details>
 
-**Want to play with them?** Clone the repository and open `galeria.html` in your browser. Pick a season, pause, and switch between English and Portuguese.
+**Want to play with them?** Open the [interactive gallery](https://ppmend.github.io/claude-cli-statusline/galeria.html?lang=en): pick a season, pause, and switch between English and Portuguese.
 
 ## Install
 
@@ -224,4 +226,8 @@ node gera-imagens.mjs                 # rebuild the images in this page
 - **Matheus Edson** ([@MatheusEdson](https://github.com/MatheusEdson)) created the original two-line status bar that this project builds on.
 - **Pedro Mendonça** ([@ppmend](https://github.com/ppmend)) added the compaction counter, the mascot, its animations and the seasons, working with Claude Code.
 
-This is an unofficial fan project, not affiliated with Anthropic. Claude and its mascot belong to Anthropic.
+## License
+
+The code is under the [MIT license](LICENSE): use it, change it and share it, keeping the copyright notice.
+
+This is an unofficial fan project, not affiliated with Anthropic. Claude and its mascot belong to Anthropic and are not covered by the license.

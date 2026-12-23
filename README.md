@@ -9,6 +9,8 @@
 Uma barra de status de duas linhas para o [Claude Code](https://code.claude.com), com um mascote que<br>
 faz companhia enquanto o Claude trabalha e se veste para as festas do ano.
 
+**[▶ Abrir a galeria interativa](https://ppmend.github.io/claude-cli-statusline/galeria.html?lang=pt)**
+
 [Épocas](#épocas) · [Instalar](#instalar) · [Como funciona](#como-funciona) · [Deixe do seu jeito](#deixe-do-seu-jeito) · [Créditos](#créditos)
 
 </div>
@@ -110,7 +112,7 @@ Os objetos também mudam. No Natal, a bolinha vira enfeite, a plantinha vira pin
 <img src="imagens/pt/everyday.svg" alt="As 42 animações: Dia a dia" width="880">
 </details>
 
-**Quer brincar com elas?** Clone o repositório e abra `galeria.html` no navegador. Dá para escolher a época, pausar e trocar entre português e inglês.
+**Quer brincar com elas?** Abra a [galeria interativa](https://ppmend.github.io/claude-cli-statusline/galeria.html?lang=pt): dá para escolher a época, pausar e trocar entre português e inglês.
 
 ## Instalar
 
@@ -224,4 +226,8 @@ node gera-imagens.mjs                 # refaz as imagens desta página
 - **Matheus Edson** ([@MatheusEdson](https://github.com/MatheusEdson)) criou a barra de status original, de duas linhas, que é a base deste projeto.
 - **Pedro Mendonça** ([@ppmend](https://github.com/ppmend)) fez o contador de compactações, o mascote, as animações e as épocas, trabalhando com o Claude Code.
 
-Projeto de fã, não oficial e sem vínculo com a Anthropic. O Claude e o mascote dele pertencem à Anthropic.
+## Licença
+
+O código está sob a [licença MIT](LICENSE): use, mude e compartilhe, mantendo o aviso de autoria.
+
+Projeto de fã, não oficial e sem vínculo com a Anthropic. O Claude e o mascote dele pertencem à Anthropic e não fazem parte da licença.
