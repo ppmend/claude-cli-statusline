@@ -1,0 +1,6 @@
+{
+  "name": "mascote-da-barra",
+  "version": "0.1.0",
+  "description": "Mascote do Claude animado no canto direito da barra de status",
+  "types": "./types/index.d.ts"
+}

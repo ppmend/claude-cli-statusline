@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Mascote da barra: 42 animações</title>
+<style>
+body{background:#0c0c0c;color:#c8c8c8;font:14px/1.4 "Segoe UI",system-ui,sans-serif;margin:20px 24px}
+header{display:flex;gap:16px;align-items:center;margin-bottom:12px}h1{font-size:18px;font-weight:600;margin:0}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+button{background:#1c1c1c;color:#ddd;border:1px solid #444;border-radius:6px;padding:5px 12px;font:inherit;cursor:pointer;text-align:left}
+button[aria-pressed=true]{border-color:#d7875f;background:#2a1d16}button span{display:block;color:#9a9a9a;font-size:12px}
+ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+li{border:1px solid #262626;border-radius:8px;padding:10px 8px 8px;text-align:center}
+pre{font:22px/26px "Cascadia Mono",Consolas,monospace;margin:0 auto 6px;width:10ch;height:78px;text-align:left}pre i{color:#555;font-style:normal}b{font-weight:400}
+small{color:#8a8a8a;margin-right:5px;font-variant-numeric:tabular-nums}
+</style>
+<header><h1 id="titulo"></h1><button id="pausa"></button><button id="idioma"></button></header><nav id="nav"></nav><ol id="lista"></ol>
+<script>
+const epocas = (() => {
+// As épocas do ano: quando começam, o figurino e no que cada objeto das animações se transforma.
+                                            
+
+const RED = '167'
+const WHITE = '252'
+const GREEN = '71'
+const GOLD = '179'
+const PINK = '175'
+const BLUE = '74'
+const PURPLE = '98'
+const PUMPKIN = '208'
+const BROWN = '137'
+const SOFT = '245'
+const INK                         = { R: RED, W: WHITE, G: GREEN, Y: GOLD, P: PINK, B: BLUE, V: PURPLE, O: PUMPKIN, M: BROWN }
+
+                                                   
+
+                      
+              
+                                              
+                                                                                                                              
+                          
+                               
+                                           
+                                                        
+                                                                      
+                                                               
+                                                                           
+ 
+
+const DAY = 86_400_000
+const dayOf = (year        , month        , day        ) => Date.UTC(year, month - 1, day) / DAY
+
+/** Domingo de Páscoa pelo algoritmo de Meeus. */
+function easter(year        )         {
+  const a = year % 19
+  const b = Math.floor(year / 100)
+  const c = year % 100
+  const h = (19 * a + b - Math.floor(b / 4) - Math.floor((8 * b + 13) / 25) + 15) % 30
+  const l = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - h - (c % 4)) % 7
+  const n = h + l - 7 * Math.floor((a + 11 * h + 22 * l) / 451) + 114
+  return dayOf(year, Math.floor(n / 31), (n % 31) + 1)
+}
+
+/** Primeiro domingo do Advento: o quarto domingo antes do Natal. */
+function advent(year        )         {
+  const eve = dayOf(year, 12, 24)
+  return eve - new Date(eve * DAY).getUTCDay() - 21
+}
+
+const between = (from                              , to                              ) => (day        , year        ) =>
+  day >= dayOf(year, ...from) && day <= dayOf(year, ...to)
+
+const HEART        = ['♥', RED]
+const PALE_HEART        = ['♥', PINK]
+
+/** Se duas épocas coincidem, vale a primeira da lista. */
+const SEASONS                    = [
+  {
+    name: 'Natal', // do Advento ao Dia de Reis
+    isOn: (day, year) => day >= advent(year) || day <= dayOf(year, 1, 6),
+    wear: ['....RRRRRRWW', '..WWWWWWWW..', '', '', '..RRRRRRRR..', '..RRRRRRRR..'],
+    swap: {
+      '●': ['●', RED], '○': ['●', GOLD], o: ['●', GREEN], '■': ['■', RED], '♦': ['★', GOLD], '☼': ['★', GOLD], α: ['★', GOLD],
+      '♣': ['▲', GREEN], ı: ['^', GREEN], '*': ['*', WHITE], "'": ['*', WHITE], ',': ['·', WHITE], '✧': ['*', WHITE], '✦': ['★', GOLD],
+      '•': ['•', RED], '♥': HEART, '♪': ['♪', RED], '♫': ['♫', GREEN], u: ['u', RED],
+    },
+    inks: [WHITE, RED],
+    falls: [['*', WHITE], ['●', RED], ['▲', GREEN], ['★', GOLD]],
+  },
+  {
+    name: 'Carnaval', // de sexta a terça
+    isOn: (day, year) => day >= easter(year) - 51 && day <= easter(year) - 47,
+    wear: ['..G.Y..P.B..', '..GGYYPPBB..'],
+    swap: {
+      '●': ['●', PINK], '○': ['○', GOLD], '■': ['■', PURPLE], '♦': ['♦', GREEN], '☼': ['★', GOLD], α: ['♫', GOLD], '♣': ['♣', PINK],
+      '*': ['▪', PINK], "'": ['▪', GOLD], ',': ['▪', GREEN], '✧': ['★', PINK], '✦': ['★', GOLD], '•': ['▪', GOLD],
+      '♪': ['♪', GREEN], '♫': ['♫', GOLD], '~': ['~', PINK], '-': ['~', GREEN],
+    },
+    inks: [GOLD, PINK],
+    falls: [['▪', PINK], ['▪', GOLD], ['▪', GREEN], ['▪', BLUE]],
+  },
+  {
+    name: 'Páscoa', // do Domingo de Ramos à oitava da Páscoa
+    isOn: (day, year) => Math.abs(day - easter(year)) <= 7,
+    wear: ['..WP....WP..', '..WP....WP..'],
+    swap: {
+      '●': ['0', PINK], '○': ['0', BLUE], o: ['0', GREEN], '■': ['■', BROWN], '♦': ['0', GOLD], α: ['▼', PUMPKIN], '♣': ['▼', PUMPKIN],
+      ı: ['ı', GREEN], '*': ['♣', GREEN], "'": ['0', PINK], ',': ['·', GREEN], '✧': ['0', GOLD], '✦': ['0', PINK], '•': ['0', GOLD], u: ['u', BROWN],
+    },
+    inks: [PINK, GREEN],
+    falls: [['0', PINK], ['▼', PUMPKIN], ['0', BLUE], ['♣', GREEN]],
+  },
+  {
+    name: 'Dia dos Namorados',
+    isOn: between([6, 10], [6, 12]),
+    tint: PINK,
+    sky: [[5, -1, '♥', RED]],
+    swap: {
+      '●': HEART, '○': PALE_HEART, o: PALE_HEART, '■': ['■', PINK], '♦': HEART, '☼': HEART, α: HEART, '♣': ['♣', RED], '*': PALE_HEART,
+      "'": PALE_HEART, ',': ['·', PINK], '✧': PALE_HEART, '✦': HEART, '•': PALE_HEART, '!': HEART, '♥': HEART,
+    },
+    inks: [PINK, RED],
+    falls: [HEART, PALE_HEART],
+  },
+  {
+    name: 'Festas Juninas',
+    isOn: between([6, 1], [6, 30]),
+    wear: ['', '', '', '', '..RRYYRRYY..', '..RRYYRRYY..'],
+    sky: [[0, -1, '▼', RED], [2, -1, '▼', BLUE], [4, -1, '▼', GOLD], [6, -1, '▼', GREEN], [8, -1, '▼', PINK]],
+    swap: {
+      '●': ['●', GOLD], '○': ['♦', RED], '■': ['■', BROWN], '♦': ['♦', GOLD], '☼': ['▲', PUMPKIN], α: ['▼', GREEN], '*': ['▼', BLUE],
+      "'": ['▼', RED], ',': ['▼', GOLD], '✧': ['▼', PINK], '✦': ['▼', GOLD], '•': ['•', PUMPKIN], '♪': ['♪', GOLD], '♫': ['♫', RED], u: ['u', BROWN],
+    },
+    inks: [GOLD, RED],
+    falls: [['▼', RED], ['▼', BLUE], ['▲', PUMPKIN], ['▼', GOLD]],
+  },
+  {
+    name: 'Semana da Pátria',
+    isOn: between([9, 1], [9, 7]),
+    wear: ['', '', '', '', '..GGYYYYGG..', '..GGYYYYGG..'],
+    swap: {
+      '●': ['●', GREEN], '○': ['●', BLUE], '■': ['■', GREEN], '♦': ['♦', GOLD], '☼': ['♦', GOLD], α: ['★', WHITE], '♣': ['♣', GREEN],
+      '*': ['★', GREEN], "'": ['▪', GREEN], ',': ['▪', GOLD], '✧': ['★', WHITE], '✦': ['★', GOLD], '•': ['★', GOLD],
+      '♪': ['♪', GREEN], '♫': ['♫', GOLD], '~': ['~', GREEN], '-': ['-', GOLD],
+    },
+    inks: [GREEN, GOLD],
+    falls: [['★', GOLD], ['♦', GREEN], ['★', WHITE], ['♦', GOLD]],
+  },
+  {
+    name: 'Dia das Crianças',
+    isOn: between([10, 5], [10, 12]),
+    wear: ['RRRR....BBBB', '....YYYY....', '', '', '..RRYYGGBB..', '..RRYYGGBB..'],
+    swap: {
+      '●': ['●', RED], '○': ['○', BLUE], '■': ['■', BLUE], '♦': ['♦', PINK], '☼': ['☼', GOLD], α: ['♦', GREEN], '*': ['●', BLUE],
+      "'": ['▪', PINK], ',': ['▪', GREEN], '✧': ['■', PINK], '✦': ['●', GOLD], '•': ['♦', GOLD], u: ['u', PINK],
+    },
+    inks: [BLUE, RED],
+    falls: [['■', RED], ['●', BLUE], ['♦', GOLD], ['■', GREEN]],
+  },
+  {
+    name: 'Halloween',
+    isOn: between([10, 24], [10, 31]),
+    wear: ['', '....GG......'],
+    tint: '172',
+    eyes: '221',
+    swap: {
+      '●': ['●', PUMPKIN], '○': ['Ω', WHITE], o: ['Ω', SOFT], '■': ['■', PURPLE], '♦': ['†', WHITE], '☼': ['○', GOLD], α: ['¤', SOFT],
+      '♣': ['●', PUMPKIN], '*': ['^', PURPLE], "'": ['¤', SOFT], ',': ['·', PURPLE], '✧': ['^', PURPLE], '✦': ['Ω', WHITE], '•': ['•', GREEN],
+      '♥': ['♥', PURPLE], '♪': ['♪', PURPLE], '♫': ['♫', PUMPKIN], u: ['u', GREEN],
+    },
+    inks: [PURPLE, GREEN],
+    falls: [['^', PURPLE], ['●', PUMPKIN], ['Ω', WHITE], ['¤', SOFT]],
+  },
+]
+
+/** A época de uma data, no fuso do computador; nenhuma fora dos períodos festivos. */
+function seasonOn(date      )                     {
+  const year = date.getFullYear()
+  const day = dayOf(year, date.getMonth() + 1, date.getDate())
+  return SEASONS.find(season => season.isOn(day, year))
+}
+
+/** A cor do figurino em um pixel; a linha 0 é a da cabeça e as negativas ficam acima dela. */
+const inkAt = (season                    , px        , row        )                     => INK[season?.wear?.[row + 2]?.[px] ?? '.']
+
+const DRIFT = [[0, 0], [0, 1], [9, 0], [9, 1]]         
+
+/** Veste uma animação: troca os objetos pelos da época ou, se ela não tem nenhum, deixa cair um enfeite ao lado. */
+function dress(frames                 , season        , index        )         {
+  const hasObject = frames.some(pose => pose.fx?.some(([, , char]) => season.swap[char]))
+  const ornament = season.falls[index % season.falls.length] 
+  return frames.map((pose, i) => {
+    const fx = (pose.fx ?? []).map(([col, row, char])         => [col, row, ...(season.swap[char] ?? ([char, season.inks[col % 2] ]         ))])
+    if (!hasObject) fx.push([...DRIFT[(index + (i >> 2)) % DRIFT.length] , ...ornament])
+    return { ...pose, fx }
+  })
+}
+
+return { dayOf, easter, advent, SEASONS, seasonOn, inkAt, dress }
+})()
+const gestos = (() => {
+// A coreografia: o que o mascote faz, quadro a quadro. Quem desenha é o mascote.ts.
+// Cada quadro dura FRAME_MS. O palco tem 10 colunas por 2 linhas; parado, ele ocupa da coluna 2 à 7.
+const { dress } = epocas
+                                      
+
+// efeitos em tom pastel: a barra fica na tela o dia todo
+const GOLD = '179'
+const PINK = '174'
+const BLUE = '110'
+const GREEN = '108'
+const WHITE = '252'
+const SOFT = '245'
+
+                                                                                     
+
+                    
+                                                                     
+                                     
+                                                                 
+                                
+                                                                                        
+                                                                
+                               
+                        
+ 
+
+                                        
+
+const hold = (pose      , frames        )         => Array(frames).fill(pose)
+const act = (...steps        )         => steps.flatMap(([frames, pose]) => hold(pose, frames))
+const repeat = (times        , ...steps        )         => Array.from({ length: times }, () => act(...steps)).flat()
+
+const STEP_A = [0, 2]
+const STEP_B = [1, 3]
+/** Ele vai para a esquerda e sobram as colunas 6 a 9 para um objeto. */
+const scene = (...steps        )         =>
+  act([2, { x: -2, lift: STEP_A }], ...steps.map(([n, pose])       => [n, { x: -4, ...pose }]), [2, { x: -2, lift: STEP_B }])
+
+const STAND       = {}
+const BLINK       = { eyes: 'shut' }
+
+const puff           = [[1, 1, '·', SOFT], [8, 1, '·', SOFT]]
+const puffWide           = [[0, 1, '˙', SOFT], [9, 1, '˙', SOFT]]
+
+const HOP = act([2, { y: 'low' }], [1, { arms: 'up' }], [2, { y: 'air', arms: 'up', fx: puff }], [1, { y: 'low', fx: puff }], [2, { fx: puffWide }])
+
+const rod           = [[6, 0, '─', SOFT], [7, 0, '┐', SOFT], [7, 1, '│', SOFT]]
+const balloon           = [[8, 0, '○', PINK], [8, 1, '│', SOFT]]
+const laptop           = [[6, 1, '▂', SOFT], [7, 1, '▂', SOFT], [8, 1, '/', SOFT]]
+const waves = (phase        )           => Array.from({ length: 10 }, (_, col) => [col, 1, (col + phase) % 2 ? '~' : '-', BLUE])
+
+/** Todas as animações, na ordem em que passam. As mais agitadas ficam longe uma da outra. */
+const ACTS                                  = {
+  olhadinha: act([8, { eyes: 'left' }], [2, STAND], [8, { eyes: 'right' }]),
+  pulinho: [...HOP, STAND, ...HOP],
+  piscadaDupla: [BLINK, STAND, BLINK],
+  pescaria: scene(
+    [12, { arms: 'right', eyes: 'right', fx: rod }],
+    [1, { arms: 'right', eyes: 'shut', fx: rod }],
+    [7, { arms: 'right', eyes: 'right', fx: rod }],
+    [2, { arms: 'right', eyes: 'down', fx: [...rod, [8, 1, '·', BLUE]] }],
+    [2, { arms: 'right', eyes: 'down', fx: [...rod, [6, 1, '·', BLUE]] }],
+    [8, { arms: 'up', fx: [[7, 0, 'α', BLUE]] }],
+  ),
+  batePe: repeat(3, [2, { lift: [3] }], [2, STAND]),
+  pensando: act(
+    [5, { eyes: 'right', fx: [[8, 0, '·', SOFT]] }],
+    [14, { eyes: 'right', fx: [[8, 0, '·', SOFT], [9, 0, '°', SOFT]] }],
+    [3, { eyes: 'right', fx: [[9, 0, '·', SOFT]] }],
+  ),
+  esconde: act(
+    [2, { y: 'low' }],
+    [2, { y: 'half' }],
+    [8, { y: 'gone' }],
+    [6, { y: 'half', eyes: 'left' }],
+    [6, { y: 'half', eyes: 'right' }],
+    [1, { y: 'half', eyes: 'shut' }],
+    [3, { y: 'half' }],
+    [2, { y: 'low' }],
+  ),
+  piscadela: hold({ eyes: 'wink' }, 3),
+  danca: [0, 1, 2, 3].flatMap(beat => {
+    const isLeft = beat % 2 === 0
+    const [col, char, color] = isLeft ? ([9, '♪', BLUE]         ) : ([0, '♫', PINK]         )
+    const side = { x: isLeft ? -2 : 2, arms: isLeft ? 'left' : 'right' }         
+    return act(
+      [2, { ...side, lift: STEP_A, fx: [[col, 1, char, color]] }],
+      [2, { ...side, lift: STEP_B, fx: [[col, 0, char, color]] }],
+      [1, STAND],
+    )
+  }),
+  coracao: repeat(3, [3, { eyes: 'right', fx: [[8, 0, '♥', PINK]] }], [2, { eyes: 'right', fx: [[8, 0, '♥', SOFT]] }]),
+  passeio: act(
+    [3, { x: -1, lift: STEP_A }],
+    [3, { x: -2, lift: STEP_B }],
+    [12, { x: -2 }],
+    [1, { x: -2, eyes: 'shut' }],
+    [6, { x: -2 }],
+    [3, { x: -1, lift: STEP_A }],
+  ),
+  plantinha: scene(
+    [5, { eyes: 'right', fx: [[8, 1, '.', SOFT]] }],
+    [3, { eyes: 'right', arms: 'right', fx: [[8, 0, "'", BLUE], [8, 1, '.', SOFT]] }],
+    [6, { eyes: 'right', fx: [[8, 1, 'ı', GREEN]] }],
+    [3, { eyes: 'right', arms: 'right', fx: [[8, 0, "'", BLUE], [8, 1, 'ı', GREEN]] }],
+    [8, { eyes: 'right', fx: [[8, 1, '♣', GREEN]] }],
+    [4, { arms: 'up', fx: [[8, 1, '♣', GREEN]] }],
+  ),
+  brilho: ['·', '✧', '·'].flatMap(char => hold({ fx: [[8, 0, char, GOLD]] }, 3)),
+  giro: [
+    ...repeat(2, ...(['right', 'turnRight', 'shut', 'turnLeft', 'left']         ).map((eyes)       => [1, { eyes }]), [1, STAND]),
+    ...repeat(2, [2, { x: -1, eyes: 'shut', fx: [[0, 0, '✧', GOLD]] }], [2, { x: 1, eyes: 'shut', fx: [[9, 0, '✧', GOLD]] }]),
+  ],
+  soneca: act(
+    [4, { y: 'low' }],
+    [5, { y: 'low', eyes: 'shut' }],
+    [5, { y: 'low', eyes: 'shut', fx: [[8, 1, 'z', SOFT]] }],
+    [5, { y: 'low', eyes: 'shut', fx: [[8, 0, 'z', SOFT]] }],
+    [6, { y: 'low', eyes: 'shut', fx: [[8, 1, 'z', SOFT], [9, 0, 'Z', SOFT]] }],
+    [5, { y: 'low', eyes: 'shut', fx: [[9, 0, 'z', SOFT]] }],
+    [4, { y: 'low' }],
+  ),
+  bolinha: repeat(4, [2, { x: -2, eyes: 'right', fx: [[8, 0, '●', PINK]] }], [2, { x: -2, eyes: 'down', fx: [[8, 1, '●', PINK]] }]),
+  neve: repeat(
+    2,
+    [4, { eyes: 'left', fx: [[1, 0, '*', WHITE], [9, 1, '*', SOFT]] }],
+    [4, { eyes: 'left', fx: [[1, 1, '*', WHITE], [8, 0, '*', SOFT]] }],
+    [4, { eyes: 'right', fx: [[0, 0, '*', SOFT], [8, 1, '*', WHITE]] }],
+    [4, { eyes: 'right', fx: [[0, 1, '*', SOFT], [9, 0, '*', WHITE]] }],
+  ),
+  frio: act([3, { tint: BLUE }], ...Array.from({ length: 8 }, (_, i)       => [1, { x: i % 2, tint: BLUE }]), [3, { tint: BLUE, eyes: 'shut' }]),
+  saltoEstrela: act(
+    [3, { y: 'low', eyes: 'shut' }],
+    [1, { arms: 'up', fx: puff }],
+    [1, { y: 'air', arms: 'up', fx: [[1, 0, '·', GOLD], [8, 0, '·', PINK]] }],
+    [3, { y: 'air', arms: 'up', fx: [[0, 0, '✦', GOLD], [9, 0, '✧', PINK]] }],
+    [1, { y: 'low', fx: puff }],
+    [2, { fx: puffWide }],
+  ),
+  senta: act([14, { y: 'low' }], [1, { y: 'low', eyes: 'shut' }], [12, { y: 'low' }]),
+  ideia: act(
+    [8, { eyes: 'right', fx: [[8, 0, '?', SOFT]] }],
+    [4, { eyes: 'left', fx: [[8, 0, '?', SOFT]] }],
+    [1, BLINK],
+    [2, { y: 'air', arms: 'up', fx: [[8, 0, '!', GOLD]] }],
+    [7, { arms: 'right', fx: [[8, 0, '!', GOLD]] }],
+  ),
+  bolhas: act(
+    [3, { x: -2, eyes: 'right', fx: [[7, 1, '°', BLUE]] }],
+    [3, { x: -2, eyes: 'right', fx: [[8, 0, 'o', BLUE]] }],
+    [3, { x: -2, eyes: 'right', fx: [[9, 0, '○', BLUE], [7, 1, '°', BLUE]] }],
+    [3, { x: -2, eyes: 'right', fx: [[9, 0, '·', BLUE], [8, 0, 'o', BLUE]] }],
+    [4, { x: -2, eyes: 'right', fx: [[9, 0, '○', BLUE]] }],
+    [2, { x: -2, eyes: 'wink', fx: [[9, 0, '·', BLUE]] }],
+  ),
+  aceno: repeat(2, [3, { arms: 'right' }], [3, STAND]),
+  saiDeCena: Array.from({ length: 15 }, (_, i)       => [
+    2,
+    { x: i < 8 ? (i + 1) * 2 : (i - 15) * 2, eyes: 'right', lift: i % 2 ? STEP_A : STEP_B },
+  ]).flatMap(step => act(step)),
+  cantarola: act(
+    [5, { x: -1, fx: [[9, 1, '♪', BLUE]] }],
+    [5, { fx: [[9, 0, '♪', BLUE]] }],
+    [3, { fx: [[9, 0, '·', BLUE]] }],
+  ),
+  digitando: scene(
+    ...[0, 1, 2, 3, 4, 5].flatMap((i)         => [
+      [2, { eyes: 'right', fx: laptop }],
+      [1, { eyes: 'right', arms: 'right', fx: [...laptop, [7 + (i % 2), 0, '·', GREEN]] }],
+    ]),
+    [6, { eyes: 'right', fx: laptop }],
+  ),
+  chuva: repeat(
+    3,
+    [2, { y: 'low', fx: [[1, 0, "'", BLUE], [8, 1, ',', BLUE]] }],
+    [2, { y: 'low', fx: [[1, 1, ',', BLUE], [9, 0, "'", BLUE]] }],
+    [2, { y: 'low', eyes: 'shut', fx: [[0, 0, "'", BLUE], [9, 1, ',', BLUE]] }],
+    [2, { y: 'low', fx: [[0, 1, ',', BLUE], [8, 0, "'", BLUE]] }],
+  ),
+  espreguica: act([6, { arms: 'up', eyes: 'shut' }], [2, { arms: 'up' }]),
+  chute: scene(
+    [5, { eyes: 'right', fx: [[7, 1, '●', WHITE]] }],
+    [2, { eyes: 'right', lift: [2, 3], fx: [[7, 1, '●', WHITE]] }],
+    [1, { eyes: 'right', lift: [3], fx: [[8, 1, '●', WHITE]] }],
+    [1, { eyes: 'right', fx: [[9, 0, '●', WHITE]] }],
+    [5, { arms: 'up' }],
+  ),
+  vagalume: act(
+    ...([[9, 1], [8, 0], [9, 0], [8, 1]]         ).map(([col, row])       => [3, { eyes: 'right', fx: [[col, row, '•', GOLD]] }]),
+    [3, STAND],
+    ...([[1, 1], [0, 0], [1, 0]]         ).map(([col, row])       => [3, { eyes: 'left', fx: [[col, row, '•', GOLD]] }]),
+  ),
+  flexao: [
+    ...repeat(4, [3, { y: 'low' }], [3, STAND]),
+    ...act([6, { arms: 'up', eyes: 'shut', fx: [[9, 0, "'", BLUE]] }]),
+  ],
+  cafezinho: scene(
+    [4, { eyes: 'right', fx: [[7, 1, 'u', WHITE], [7, 0, '˙', SOFT]] }],
+    [4, { eyes: 'right', fx: [[7, 1, 'u', WHITE], [7, 0, '°', SOFT]] }],
+    [6, { eyes: 'shut', arms: 'right', fx: [[6, 0, 'u', WHITE]] }],
+    [4, { eyes: 'right', fx: [[7, 1, 'u', WHITE], [7, 0, '˙', SOFT]] }],
+  ),
+  moonwalk: act(
+    [2, { x: 2, lift: STEP_A }],
+    ...Array.from({ length: 9 }, (_, i)       => [2, { x: 4 - i, eyes: 'right', lift: i % 2 ? STEP_A : STEP_B }]),
+    [2, { x: -2, lift: STEP_A }],
+  ),
+  espirro: act(
+    [4, BLINK],
+    [3, { arms: 'up', eyes: 'shut' }],
+    [1, { y: 'low', eyes: 'shut', fx: [[8, 1, '•', SOFT], [8, 0, '·', SOFT], [9, 1, '·', SOFT]] }],
+    [2, { y: 'low', eyes: 'shut', fx: [[9, 0, '·', SOFT], [9, 1, '˙', SOFT]] }],
+    [2, STAND],
+    [1, BLINK],
+  ),
+  balao: act(
+    [4, { arms: 'right', eyes: 'right', fx: balloon }],
+    [14, { y: 'air', arms: 'right', fx: balloon }],
+    [1, { y: 'air', arms: 'right', eyes: 'right', fx: [[8, 0, '×', PINK]] }],
+    [2, { y: 'low', eyes: 'shut', fx: puff }],
+    [2, { fx: puffWide }],
+  ),
+  sol: act(
+    [4, { eyes: 'right', fx: [[9, 1, '☼', GOLD]] }],
+    [4, { eyes: 'right', fx: [[9, 0, '☼', GOLD]] }],
+    [8, { arms: 'up', eyes: 'shut', fx: [[9, 0, '☼', GOLD]] }],
+    [4, { fx: [[9, 0, '☼', GOLD]] }],
+  ),
+  pontaDePe: act(
+    ...[-1, -2, -3, -4].map((x)       => [3, { x, eyes: 'left', lift: x % 2 ? STEP_A : STEP_B }]),
+    [6, { x: -4, eyes: 'right' }],
+    ...[-3, -2, -1].map((x)       => [1, { x, eyes: 'right', lift: x % 2 ? STEP_A : STEP_B }]),
+  ),
+  rock: repeat(
+    4,
+    [2, { eyes: 'down', fx: [[9, 0, '♫', PINK]] }],
+    [2, { arms: 'right', fx: [[0, 0, '♪', BLUE]] }],
+  ),
+  magica: scene(
+    [3, { arms: 'right', eyes: 'right' }],
+    [2, { arms: 'right', eyes: 'right', fx: [[6, 0, '✧', GOLD]] }],
+    [2, { arms: 'right', eyes: 'right', fx: [[7, 0, '✦', GOLD], [7, 1, '✧', PINK]] }],
+    [2, { arms: 'right', eyes: 'right', fx: [[8, 1, '✧', GOLD]] }],
+    [9, { eyes: 'right', fx: [[8, 1, '♦', PINK]] }],
+  ),
+  caixa: act(
+    [2, { x: -2, lift: STEP_A }],
+    ...[-4, -2, 0, 2].flatMap((x, i)         => [
+      [2, { x, eyes: 'right', lift: STEP_A, fx: [[6 + i, 1, '■', GOLD]] }],
+      [2, { x, eyes: 'right', lift: STEP_B, fx: [[6 + i, 1, '■', GOLD]] }],
+    ]),
+    [5, { x: 2, eyes: 'shut', fx: [[9, 1, '■', GOLD]] }],
+    [2, { x: 1, lift: STEP_A }],
+  ),
+  nada: act(...[-2, -1, 0, 1, 2, 1, 0].map((x, i)       => [3, { y: 'half', x, arms: i % 2 ? 'left' : 'right', fx: waves(i) }]), [2, { y: 'low' }]),
+  puf: act(
+    [2, { y: 'low', eyes: 'shut' }],
+    [2, { y: 'gone', fx: [[4, 0, '✧', GOLD], [3, 1, '·', SOFT], [5, 1, '·', SOFT]] }],
+    [3, { y: 'gone', fx: [[4, 0, '·', SOFT]] }],
+    [4, { y: 'gone' }],
+    [2, { y: 'gone', fx: [[6, 0, '✧', GOLD], [5, 1, '·', SOFT], [7, 1, '·', SOFT]] }],
+    [8, { x: 3, eyes: 'left' }],
+    [2, { x: 1, lift: STEP_A }],
+  ),
+}
+
+/** Um gesto por vez, com 1,5 a 2,5 segundos parado entre eles, vestidos para a época. */
+const working = (season         )                  =>
+  Object.values(ACTS).flatMap((frames, i) => {
+    // o enfeite que cai ainda passa pelo começo da pausa: há gestos curtos demais para ele ser visto
+    const shown = [...frames, ...hold(STAND, 8)]
+    return [...(season ? dress(shown, season, i) : shown), ...hold(STAND, 4 + ((i * 5) % 9))]
+  })
+
+const IDLE                  = [...hold(STAND, 30), BLINK, ...hold(STAND, 40), BLINK, STAND, BLINK]
+
+return { STAND, ACTS, working, IDLE }
+})()
+const mascote = (() => {
+// Desenho do mascote. Só cálculo: nada aqui fala com o Claude Code. Os movimentos estão em gestos.ts.
+// Cada caractere vale 2x2 pixels (blocos de quadrante): nas 2 linhas da barra cabem 4 pixels de altura.
+// Nas épocas do ano ele usa mais 2, por cima da régua que fica entre a caixa de texto e a barra.
+const { inkAt } = epocas
+                                      
+const { IDLE, working } = gestos
+                                    
+
+const FRAME_MS = 120 // o Claude Code redesenha no máximo 10 vezes por segundo
+const COLS = 10
+const ROWS = 2 // a altura da barra: o mascote não pode criar linha nova
+const LEFT = 4 // margem em pixels, para sobrar lugar para os efeitos
+const BLOCKS = ' ▘▝▀▖▌▞▛▗▚▐▜▄▙▟█' // bits: 1 e 2 em cima, 4 e 8 embaixo
+const ORANGE = '173'
+
+// linha do corpo e colunas onde ficam os olhos
+const EYES                                                                               = {
+  open: [1, 4, 7],
+  left: [1, 3, 6],
+  right: [1, 5, 8],
+  turnLeft: [1, 2, 5],
+  turnRight: [1, 6, 9],
+  down: [2, 4, 7],
+  wink: [1, 4],
+  shut: [1],
+}
+const TOP = { stand: 0, air: 0, low: 1, half: 2, gone: ROWS * 2 }
+
+// cada quadro é desenhado uma vez só e guardado: a barra fica ligada o dia inteiro
+const films = new Map                                                      ()
+
+/** O desenho de um quadro, já com a roupa da época. */
+function frameAt(tick        , isWorking         , season         )         {
+  const key = `${isWorking} ${season?.name}`
+  const film = films.get(key) ?? { poses: isWorking ? working(season) : IDLE, frames: [] }
+  films.set(key, film)
+  const i = tick % film.poses.length
+  return (film.frames[i] ??= draw(film.poses[i] , season).join('\n'))
+}
+
+/** As linhas do mascote, com cor: a da régua e as 2 da barra. */
+function draw({ y, x = 0, arms, eyes = 'open', lift = [], tint, fx = [] }      , season         )           {
+  const height = ROWS * 2
+  const body = tint ?? season?.tint ?? ORANGE
+  const grid = Array.from({ length: height + 2 }, () => Array        (COLS * 2).fill(''))
+  const dot = (px        , py        , color        ) => {
+    const col = px + LEFT + x
+    if (col >= 0 && col < COLS * 2 && py < height) grid[py + 2] [col] = color // o resto está fora do palco
+  }
+  const top = TOP[y ?? 'stand']
+  const [eyeRow, ...eyeCols] = EYES[eyes]
+
+  // corpo: 8 x 3 pixels, e 2 linhas de figurino acima dele
+  for (let px = 0; px < 12; px++) {
+    for (let row = -2; row < 3; row++) {
+      const isBody = row >= 0 && px >= 2 && px <= 9
+      const ink = isBody && row === eyeRow && eyeCols.includes(px) ? season?.eyes : inkAt(season, px, row) ?? body
+      if (ink && (isBody || (row < 0 && y !== 'gone' && ink !== body))) dot(px, top + row, ink)
+    }
+  }
+  const armsRow = y === 'half' || y === 'gone' ? height : 2
+  for (const [side, inner, outer] of [['left', 1, 0], ['right', 10, 11]]         ) {
+    const isUp = arms === 'up' || arms === side
+    dot(inner, isUp ? top + 1 : armsRow, body)
+    dot(outer, isUp ? top : armsRow, body)
+  }
+  if (y === undefined) {
+    ;[2, 4, 7, 9].forEach((px, i) => {
+      if (!lift.includes(i)) dot(px, 3, inkAt(season, px, 3) ?? body)
+    })
+  }
+  const effects = [...fx, ...(season?.sky ?? [])]
+
+  return Array.from({ length: ROWS + 1 }, (_, row) =>
+    Array.from({ length: COLS }, (_, col) => {
+      const quad = [0, 1, 2, 3].map(i => grid[row * 2 + (i >> 1)] [col * 2 + (i & 1)] )
+      const inks = quad.filter(Boolean)
+      const effect = effects.find(([c, r]) => c === col && r === row - 1)
+      if (!inks.length) return effect ? `\x1b[38;5;${effect[3]}m${effect[2]}\x1b[0m` : ' '
+
+      // cabem 2 cores por caractere (letra e fundo), e só se ele estiver cheio; senão vale a mais comum
+      const count = (ink        ) => inks.filter(other => other === ink).length
+      const main = inks.reduce((best, ink) => (count(ink) > count(best) ? ink : best))
+      const back = inks.length === 4 ? inks.find(ink => ink !== main) : undefined
+      const bits = quad.reduce((sum, ink, i) => sum + (ink && (!back || ink === main) ? 1 << i : 0), 0)
+      return `\x1b[38;5;${main}${back ? `;48;5;${back}` : ''}m${BLOCKS[bits]}\x1b[0m`
+    }).join(''),
+  )
+}
+
+const width = (line        )         => {
+  const plain = line.replace(/\x1b\[[0-9;]*m/g, '')
+  return [...plain].length + (plain.match(/\p{Emoji_Presentation}/gu)?.length ?? 0)
+}
+
+/** Encosta o mascote à direita das 2 primeiras linhas. Sem espaço, devolve o texto como veio. */
+function beside(text        , columns        , maxRows        , art        )         {
+  const lines = text.replace(/\n+$/, '').split('\n')
+  const left = columns - COLS
+  // barra com menos de 2 linhas ficaria mais alta por causa dele
+  if (maxRows < ROWS || lines.length < ROWS || lines.slice(0, ROWS).some(line => width(line) >= left)) return text
+
+  const rows = art.split('\n')
+  return lines
+    .map((line, i) => (i < ROWS ? `${line}${' '.repeat(left - width(line))}${rows[i + 1]}` : line))
+    .join('\n')
+}
+
+/** Os caracteres de uma linha desenhada, com a cor da letra e a do fundo. */
+const cells = (line        )                                                    =>
+  [...line.matchAll(/\x1b\[38;5;(\d+)(?:;48;5;(\d+))?m(.)\x1b\[0m| /g)].map(([, color, back, char = ' ']) => ({ char, color, back }))
+
+return { FRAME_MS, COLS, ROWS, frameAt, draw, beside, cells }
+})()
+const NOMES = {"olhadinha":["Quick glance","Olhadinha"],"pulinho":["Double hop","Pulinho duplo"],"piscadaDupla":["Double blink","Piscada dupla"],"pescaria":["Fishing","Pescaria"],"batePe":["Foot tap","Bate o pé"],"pensando":["Thinking","Pensando"],"esconde":["Peekaboo","Esconde-esconde"],"piscadela":["Wink","Piscadela"],"danca":["Dance","Dança"],"coracao":["Heart","Coração"],"passeio":["Stroll","Passeio"],"plantinha":["Gardening","Plantinha"],"brilho":["Sparkle","Brilho"],"giro":["Dizzy spin","Giro e tontura"],"soneca":["Nap","Soneca"],"bolinha":["Bouncing ball","Quica bolinha"],"neve":["Snow","Neve"],"frio":["Shivering","Frio"],"saltoEstrela":["Star jump","Salto com estrelas"],"senta":["Sitting","Senta"],"ideia":["Idea","Ideia"],"bolhas":["Bubbles","Bolhas"],"aceno":["Wave","Aceno"],"saiDeCena":["Off stage","Sai de cena"],"cantarola":["Humming","Cantarola"],"digitando":["Typing","Digitando"],"chuva":["Rain","Chuva"],"espreguica":["Stretch","Se espreguiça"],"chute":["Kick","Chute"],"vagalume":["Firefly","Vaga-lume"],"flexao":["Push-ups","Flexão"],"cafezinho":["Coffee","Cafezinho"],"moonwalk":["Moonwalk","Moonwalk"],"espirro":["Sneeze","Espirro"],"balao":["Balloon","Balão"],"sol":["Sunrise","Sol nascendo"],"pontaDePe":["Tiptoe","Ponta do pé"],"rock":["Rock","Rock"],"magica":["Magic trick","Mágica"],"caixa":["Pushing a box","Empurra a caixa"],"nada":["Swimming","Nado"],"puf":["Puff of smoke","Some na fumaça"]}
+const EPOCAS = [{"file":"everyday","season":null,"en":"Everyday","pt":"Dia a dia"},{"file":"christmas","season":"Natal","en":"Christmas","pt":"Natal"},{"file":"carnival","season":"Carnaval","en":"Carnival","pt":"Carnaval"},{"file":"easter","season":"Páscoa","en":"Easter","pt":"Páscoa"},{"file":"valentines","season":"Dia dos Namorados","en":"Valentine's Day","pt":"Dia dos Namorados"},{"file":"festa-junina","season":"Festas Juninas","en":"Festa Junina","pt":"Festas Juninas"},{"file":"independence","season":"Semana da Pátria","en":"Independence Week","pt":"Semana da Pátria"},{"file":"childrens-day","season":"Dia das Crianças","en":"Children's Day","pt":"Dia das Crianças"},{"file":"halloween","season":"Halloween","en":"Halloween","pt":"Halloween"}]
+const TEXTO = {
+  en: { titulo: 'Status bar mascot: 42 animations', hoje: ' (today)', resto: 'rest of the year', ate: ' to ', pausar: 'Pause', rodar: 'Play', outra: ['pt', 'Português'], data: 'en-US' },
+  pt: { titulo: 'Mascote da barra: 42 animações', hoje: ' (hoje)', resto: 'resto do ano', ate: ' a ', pausar: 'Pausar', rodar: 'Rodar', outra: ['en', 'English'], data: 'pt-BR' },
+}
+const pedido = new URLSearchParams(location.search).get('lang')
+const lingua = TEXTO[pedido] ? pedido : navigator.language.startsWith('pt') ? 'pt' : 'en'
+const texto = TEXTO[lingua]
+document.documentElement.lang = texto.data
+document.title = titulo.textContent = texto.titulo
+idioma.textContent = texto.outra[1]
+idioma.onclick = () => { location.href = '?lang=' + texto.outra[0] + location.hash }
+const cor = n => { if (n >= 232) { const v = 8 + (n - 232) * 10; return 'rgb(' + [v, v, v] + ')' } n -= 16; const f = v => (v ? 55 + v * 40 : 0); return 'rgb(' + [f((n / 36) | 0), f(((n / 6) | 0) % 6), f(n % 6)] + ')' }
+// a primeira linha é a régua do Claude Code: onde ele não desenha, ela aparece
+const desenho = ([regua, ...barra]) => [mascote.cells(regua).map(c => (c.char === ' ' ? '<i>─</i>' : '<b style="color:' + cor(+c.color) + (c.back ? ';background:' + cor(+c.back) : '') + '">' + esc(c.char) + '</b>')).join(''), ...barra.map(html)].join('\n')
+const esc = t => t.replace(/[&<>]/g, c => '&#' + c.charCodeAt() + ';')
+const html = l => l.replace(/\x1b\[38;5;(\d+)(?:;48;5;(\d+))?m(.)\x1b\[0m/gs, (_, a, b, t) => '<b style="color:' + cor(+a) + (b ? ';background:' + cor(+b) : '') + '">' + esc(t) + '</b>')
+
+// a próxima vez de cada época, ou a atual, procurada dia a dia
+const dia = n => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return d }
+const vale = (s, n) => { const d = dia(n), ano = d.getFullYear(); return s.isOn(epocas.dayOf(ano, d.getMonth() + 1, d.getDate()), ano) }
+const quando = s => { let fim = 0; while (!vale(s, fim)) fim++; let ini = fim; while (vale(s, ini - 1)) ini--; while (vale(s, fim + 1)) fim++; const f = n => dia(n).toLocaleDateString(texto.data); return f(ini) + texto.ate + f(fim) }
+
+const hoje = epocas.seasonOn(new Date())
+const looks = [undefined, ...epocas.SEASONS]
+const epoca = s => EPOCAS.find(e => e.season === (s?.name ?? null))
+const chave = s => epoca(s).file
+const pres = Object.keys(gestos.ACTS).map((k, i) => { const li = document.createElement('li'); li.innerHTML = '<pre aria-hidden="true"></pre><small>' + (i + 1) + '</small>' + (NOMES[k]?.[lingua === 'en' ? 0 : 1] ?? k); lista.append(li); return li.firstChild })
+let atos, t = 0, roda = !matchMedia('(prefers-reduced-motion: reduce)').matches
+const pinta = () => atos.forEach((q, i) => { const f = q[t % q.length]; if (pres[i].quadro !== f) pres[i].innerHTML = pres[i].quadro = f })
+const veste = s => {
+  atos = Object.values(gestos.ACTS).map((a, i) => { const f = [...a, ...Array(10).fill(gestos.STAND)]; return (s ? epocas.dress(f, s, i) : f).map(p => desenho(mascote.draw(p, s))) })
+  for (const b of nav.children) b.setAttribute('aria-pressed', b.dataset.look === chave(s))
+  pinta()
+}
+for (const s of looks) { const b = document.createElement('button'); b.dataset.look = chave(s); b.innerHTML = epoca(s)[lingua] + (s === hoje ? texto.hoje : '') + '<span>' + (s ? quando(s) : texto.resto) + '</span>'; b.onclick = () => { location.hash = chave(s); veste(s) }; nav.append(b) }
+const rotulo = () => (pausa.textContent = roda ? texto.pausar : texto.rodar)
+pausa.onclick = () => { roda = !roda; rotulo() }
+rotulo()
+const pedida = decodeURIComponent(location.hash.slice(1))
+veste(pedida ? looks.find(s => chave(s) === pedida) : hoje)
+setInterval(() => { if (roda) { t++; pinta() } }, mascote.FRAME_MS)
+</script></html>
